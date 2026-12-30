@@ -87,6 +87,17 @@ npx vercel dev
 
 ## How the BYOK flow works
 
+```mermaid
+flowchart LR
+    U["User Browser"] -->|"1. Paste Own Groq Key"| V["POST /api/validate"]
+    V -->|"Verify Key (Stateless)"| G["Groq API"]
+    U -->|"2. PDF / DOCX / Image / Webcam"| P["Client-Side Parse & Resize"]
+    P -->|"3. Prompt + User Key"| C["POST /api/chat"]
+    C -->|"Forward Only - Zero Key Storage"| G
+    G -->|"4. Grounded Answer"| U
+    U -.->|"Recent Chats (Local Only)"| LS["Browser localStorage"]
+```
+
 1. The browser sends the key over HTTPS to the app's `/api/validate` endpoint. The function checks it with Groq.
 2. After successful validation, the key is held in the current tab's `sessionStorage`.
 3. When you send a prompt, the browser sends the key in the `Authorization` header to the same-origin Vercel function. That function forwards the request to Groq.
